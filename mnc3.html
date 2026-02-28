@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BWL</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=EB+Garamond:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body {
+  margin:0;
+  font-family:'EB Garamond', serif;
+  background: linear-gradient(#f9f5f2,#fefcfb);
+  color:#3b2f2f;
+}
+header {
+  background:#c9a8a0; 
+  color:#2f1e1b;
+  text-align:center; 
+  padding:30px;
+  font-family:'Cinzel', serif; 
+  border-bottom:4px solid #b3887e;
+}
+h2 {
+  font-family:'Cinzel', serif; 
+  border-bottom:2px solid #b3887e; 
+  padding-bottom:6px;
+  margin-top:30px;
+}
+.episode-grid { 
+  display:flex; 
+  flex-wrap:wrap; 
+  gap:20px; 
+  justify-content:center;
+  margin-top:20px;
+}
+.episode-card { 
+  flex:1 1 220px; 
+  padding:20px; 
+  background:#fdf0ed; 
+  border:2px solid #b3887e; 
+  border-radius:12px; 
+  cursor:pointer; 
+  transition:0.3s; 
+  box-shadow:2px 2px 10px rgba(0,0,0,0.05);
+  text-align:center;
+}
+.episode-card:hover { 
+  transform:scale(1.05); 
+  background:#f9e6e2;
+}
+.card {
+  background:#f5e6e1; 
+  border:2px solid #b3887e; 
+  padding:20px; 
+  margin:15px auto; 
+  border-radius:12px; 
+  max-width:900px;
+  transition:0.3s; 
+}
+.hidden { display:none;}
+button { 
+  background:#b3887e;
+  color:#fefcfb;
+  border:none;
+  padding:8px 14px;
+  margin:5px;
+  cursor:pointer;
+  border-radius:5px; 
+}
+button:hover {background:#a66c60;}
+input, select, textarea { padding:5px;margin:5px;width:95%; border-radius:5px; border:1px solid #b3887e;}
+.quiz-box { background:#f5e6e1; padding:20px; border:2px dashed #b3887e; margin:20px 0; border-radius:8px;}
+footer { background:#c9a8a0; color:#2f1e1b; text-align:center; padding:20px;}
+</style>
+</head>
+<body>
+
+<header>BWL</header>
+
+<section>
+
+<h2>📚 MULTINATIONAL COMPANIES </h2>
+<div class="episode-grid">
+  <div class="episode-card" onclick="showTopic('mnc')">MNC</div>
+  <div class="episode-card" onclick="showTopic('growth')">Types of Growth</div>
+  <div class="episode-card" onclick="showTopic('strategy')">Strategic Matrix</div>
+  <div class="episode-card" onclick="showTopic('location')">Location Factors</div>
+  <div class="episode-card" onclick="showTopic('integration')">Integration Types</div>
+  <div class="episode-card" onclick="showTopic('cooperation')">Cooperation Types</div>
+  <div class="episode-card" onclick="showTopic('quizzes')">Quizzes & Tasks</div>
+</div>
+
+<!-- Topic Cards -->
+<div id="mnc" class="card hidden">
+<h3>MNC</h3>
+<p>Operates in multiple countries, HQ in one home country. Generates ≥25% revenue abroad. Uses FDI for expansion.</p>
+<ul>
+<div class="card">
+<h3>🌍 Multinational Corporation (MNC)</h3>
+
+<p>Definition: Operates in multiple countries with HQ in one home country. Generates ≥25% revenue abroad. Engages in FDI for expansion and resource access.</p>
+
+<h4>🎯 Goals</h4>
+<p>Click each goal to see details:</p>
+<ul>
+  <li><a class="topic" onclick="toggleGoal('g1')">Market Expansion</a>
+    <p id="g1" class="hidden">Entering new regions or countries to increase market share.</p>
+  </li>
+  <li><a class="topic" onclick="toggleGoal('g2')">Resource Access</a>
+    <p id="g2" class="hidden">Obtaining raw materials, skilled labor, or know-how from other countries.</p>
+  </li>
+  <li><a class="topic" onclick="toggleGoal('g3')">Cost Reduction</a>
+    <p id="g3" class="hidden">Reducing production costs through economies of scale or cheaper labor.</p>
+  </li>
+  <li><a class="topic" onclick="toggleGoal('g4')">Profit Maximisation</a>
+    <p id="g4" class="hidden">Increasing overall revenue and financial returns.</p>
+  </li>
+  <li><a class="topic" onclick="toggleGoal('g5')">Power & Negotiation</a>
+    <p id="g5" class="hidden">Strengthening position with suppliers, distributors, and governments.</p>
+  </li>
+</ul>
+
+<!-- Mini MNC Flashcards -->
+<div class="quiz-box">
+<h4>🃏 MNC Flashcards</h4>
+<p id="mncFlashQ">Click Next</p>
+<p id="mncFlashA" style="font-style:italic; color:#7a5a55;"></p>
+<button onclick="nextMNCFlash()">Next Card</button>
+</div>
+
+<!-- Mini MNC Multiple Choice -->
+<div class="quiz-box">
+<h4>❓ MNC Quiz</h4>
+<p id="mncMCQuestion"></p>
+<div id="mncMCOptions"></div>
+</div>
+
+<p id="mncScore" style="font-weight:bold; text-align:center;">Points: 0</p>
+
+<script>
+// ===== Toggle Goals =====
+function toggleGoal(id){
+  const el = document.getElementById(id);
+  el.classList.toggle('hidden');
+}
+
+// ===== Flashcards =====
+let mncPoints = 0;
+const mncFlashcards=[
+  {q:"What does MNC stand for?", a:"Multinational Corporation"},
+  {q:"Minimum foreign revenue percentage?", a:"25%"},
+  {q:"What is FDI?", a:"Foreign Direct Investment for expansion."},
+  {q:"Name a main goal of MNCs.", a:"Market expansion, resource access, cost reduction, profit, or power."},
+  {q:"Why operate in multiple countries?", a:"To access new markets and resources and reduce costs."},
+  {q:"Give an example of resource access.", a:"Acquiring raw materials or skilled labor from abroad."},
+  {q:"What is an advantage of Market Expansion?", a:"Higher revenue and market share."},
+  {q:"What is an advantage of Cost Reduction?", a:"Lower unit costs via economies of scale."},
+  {q:"What does Power & Negotiation allow?", a:"Better contracts with suppliers and distributors."},
+  {q:"FDI can take which forms?", a:"Subsidiaries, mergers, acquisitions, or joint ventures."}
+];
+let mncFlashIndex=0;
+function nextMNCFlash(){
+  document.getElementById("mncFlashQ").innerText = mncFlashcards[mncFlashIndex].q;
+  document.getElementById("mncFlashA").innerText = mncFlashcards[mncFlashIndex].a;
+  mncFlashIndex = (mncFlashIndex + 1) % mncFlashcards.length;
+  mncPoints += 1;
+  updateMNCScore();
+}
+
+// ===== Multiple Choice =====
+const mncMCQs=[
+  {q:"Which is NOT a main goal of MNCs?", options:["Market Expansion","Resource Access","Playing Monopoly","Cost Reduction"], answer:2},
+  {q:"Minimum foreign revenue required to be MNC?", options:["10%","25%","50%","75%"], answer:1},
+  {q:"FDI can include?", options:["Opening Subsidiary","Buying Competitor","Hiring Employees","None"], answer:0},
+  {q:"Operating in multiple countries helps?", options:["Reduce Costs","Increase Power","Access Resources","All"], answer:3},
+  {q:"Power & Negotiation helps MNCs with?", options:["Suppliers","Distributors","Governments","All"], answer:3},
+  {q:"MNC headquarters is in?", options:["Multiple Countries","One Home Country","Anywhere"], answer:1},
+  {q:"Cost Reduction is achieved by?", options:["Economies of Scale","Higher Prices","Less Production"], answer:0},
+  {q:"Market Expansion involves?", options:["New Regions","Same Region","Less Market"], answer:0},
+  {q:"Resource Access includes?", options:["Skilled Labor","Raw Materials","Technology","All"], answer:3},
+  {q:"FDI Example?", options:["Joint Venture","Opening Subsidiary","Acquisition","All"], answer:3}
+];
+let mncMCIndex=0;
+function loadMNCMC(){
+  let q=mncMCQs[mncMCIndex];
+  document.getElementById("mncMCQuestion").innerText=q.q;
+  let html='';
+  q.options.forEach((opt,i)=>{html+=`<button onclick="checkMNCMC(${i})">${opt}</button>`;});
+  document.getElementById("mncMCOptions").innerHTML=html;
+}
+function checkMNCMC(i){
+  if(i===mncMCQs[mncMCIndex].answer){alert("Correct!"); mncPoints+=2;} else{alert("Wrong!");}
+  mncMCIndex = (mncMCIndex+1) % mncMCQs.length;
+  loadMNCMC();
+  updateMNCScore();
+}
+function updateMNCScore(){
+  document.getElementById("mncScore").innerText = "Points: " + mncPoints;
+}
+loadMNCMC();
+</script>
+</div>
+</ul>
+</div>
+
+<div id="growth" class="card hidden">
+<h3>Types of Growth</h3>
+<div class="card">
+<h3>📈 Types of Growth</h3>
+
+<p>Companies grow to increase revenue, market share, efficiency, and long-term survival. Click below to explore strategies and reasons.</p>
+
+<ul>
+  <li><a class="topic" onclick="toggleGrowth('i1')">Expansion</a>
+    <p id="i1" class="hidden">Opening or expanding facilities in new regions using the company's own resources.</p>
+  </li>
+  <li><a class="topic" onclick="toggleGrowth('i2')">Diversification</a>
+    <p id="i2" class="hidden">Entering new markets or launching new product lines to reduce reliance on one revenue source.</p>
+  </li>
+  <li><a class="topic" onclick="toggleGrowth('i3')">Modernisation</a>
+    <p id="i3" class="hidden">Updating technology or production facilities to improve efficiency and output.</p>
+  </li>
+</ul>
+
+<h4>🌍 External Growth</h4>
+<ul>
+  <li><a class="topic" onclick="toggleGrowth('e1')">Mergers & Acquisitions</a>
+    <p id="e1" class="hidden">Joining or acquiring companies to grow quickly, gain market share or expertise.</p>
+  </li>
+  <li><a class="topic" onclick="toggleGrowth('e2')">Joint Ventures</a>
+    <p id="e2" class="hidden">Collaborating with another company to enter new markets or develop products.</p>
+  </li>
+  <li><a class="topic" onclick="toggleGrowth('e3')">Subsidiary Establishment</a>
+    <p id="e3" class="hidden">Opening new branches or subsidiaries in foreign countries to expand globally.</p>
+  </li>
+</ul>
+
+<h4>💡 Why Companies Grow</h4>
+<ul>
+  <li><a class="topic" onclick="toggleGrowth('r1')">Economies of Scale</a>
+    <p id="r1" class="hidden">Lower cost per unit by producing more.</p>
+  </li>
+  <li><a class="topic" onclick="toggleGrowth('r2')">Profit Maximization</a>
+    <p id="r2" class="hidden">Higher revenue and market share lead to overall higher profit.</p>
+  </li>
+  <li><a class="topic" onclick="toggleGrowth('r3')">Market Influence & Power</a>
+    <p id="r3" class="hidden">Larger companies have greater influence and can negotiate better with suppliers.</p>
+  </li>
+  <li><a class="topic" onclick="toggleGrowth('r4')">Competition & Survival</a>
+    <p id="r4" class="hidden">Growth helps companies survive and thrive against rivals.</p>
+  </li>
+</ul>
+
+<!-- Flashcards -->
+<div class="quiz-box">
+<h4>🃏 Growth Flashcards</h4>
+<p id="growthFlashQ">Click Next to start</p>
+<p id="growthFlashA" style="font-style:italic; color:#7a5a55;"></p>
+<button onclick="nextGrowthFlash()">Next Card</button>
+</div>
+
+<!-- Multiple Choice -->
+<div class="quiz-box">
+<h4>❓ Growth Quiz</h4>
+<p id="growthMCQuestion"></p>
+<div id="growthMCOptions"></div>
+</div>
+
+<p id="growthScore" style="font-weight:bold; text-align:center;">Points: 0</p>
+
+<script>
+// ===== Toggle Growth Details =====
+function toggleGrowth(id){
+  document.getElementById(id).classList.toggle('hidden');
+}
+
+// ===== Flashcards =====
+let growthPoints=0;
+const growthFlashcards=[
+  {q:"Define Internal Growth", a:"Expansion using a company's own resources, modernization, diversification."},
+  {q:"Define External Growth", a:"Growth via mergers, acquisitions, joint ventures, or subsidiaries."},
+  {q:"Why do companies want to grow?", a:"To increase revenue, market share, efficiency, and survival."},
+  {q:"Example of Diversification", a:"Launching a new product line or entering a new market."},
+  {q:"Example of Modernisation", a:"Updating technology to improve output."},
+  {q:"Goal of Mergers & Acquisitions", a:"Quick growth, gaining market share, or acquiring expertise."},
+  {q:"What is a Joint Venture?", a:"Collaboration between companies for shared goals."},
+  {q:"Subsidiary Establishment purpose", a:"Entering foreign markets or regions."},
+  {q:"Economies of Scale benefit", a:"Lower cost per unit as production increases."},
+  {q:"Competition & Survival", a:"Growth helps companies remain competitive against rivals."}
+];
+let growthFlashIndex=0;
+function nextGrowthFlash(){
+  document.getElementById("growthFlashQ").innerText = growthFlashcards[growthFlashIndex].q;
+  document.getElementById("growthFlashA").innerText = growthFlashcards[growthFlashIndex].a;
+  growthFlashIndex = (growthFlashIndex+1) % growthFlashcards.length;
+  growthPoints +=1;
+  updateGrowthScore();
+}
+
+// ===== Multiple Choice =====
+const growthMCQs=[
+  {q:"Which is NOT internal growth?", options:["Expansion","Diversification","Modernisation","Merger"], answer:3},
+  {q:"External growth includes?", options:["Joint Venture","Opening Subsidiary","Acquisition","All"], answer:3},
+  {q:"Main reason companies grow?", options:["Profit","Power","Market Share","All"], answer:3},
+  {q:"Example of modernisation?", options:["Updating tech","Acquiring competitor","Opening new market","All"], answer:0},
+  {q:"Economies of scale reduce?", options:["Unit Cost","Revenue","Market Share","Power"], answer:0},
+  {q:"Diversification reduces?", options:["Risk of single income source","Production","Market Share","Competition"], answer:0},
+  {q:"Joint venture is?", options:["Internal strategy","External strategy","Both","None"], answer:1},
+  {q:"Subsidiary establishment helps?", options:["Enter new regions","Increase employees","Reduce cost","None"], answer:0},
+  {q:"Competition & Survival goal?", options:["Stay competitive","Reduce production","Increase cost","All"], answer:0},
+  {q:"Internal growth uses?", options:["Own resources","Acquisition","Other company","None"], answer:0}
+];
+let growthMCIndex=0;
+function loadGrowthMC(){
+  let q=growthMCQs[growthMCIndex];
+  document.getElementById("growthMCQuestion").innerText=q.q;
+  let html='';
+  q.options.forEach((opt,i)=>html+=`<button onclick="checkGrowthMC(${i})">${opt}</button>`);
+  document.getElementById("growthMCOptions").innerHTML=html;
+}
+function checkGrowthMC(i){
+  if(i===growthMCQs[growthMCIndex].answer){alert("Correct!"); growthPoints+=2;}else{alert("Wrong!");}
+  growthMCIndex=(growthMCIndex+1)%growthMCQs.length;
+  loadGrowthMC();
+  updateGrowthScore();
+}
+function updateGrowthScore(){document.getElementById("growthScore").innerText="Points: "+growthPoints;}
+loadGrowthMC();
+</script>
+</div>
+</div>
+
+<div id="strategy" class="card hidden">
+<h3>🎯 Strategic Positioning Matrix</h3>
+<p>Click each strategy to see its <b>pressures, advantages, and disadvantages</b>.</p>
+
+<div class="matrix" style="grid-template-columns:1fr 1fr; gap:20px; margin-top:15px;">
+  <div class="card" onclick="toggleStrategy('global')">
+    <b>Global Strategy</b><br>
+    <i>High cost reduction, Low local responsiveness</i>
+    <div id="global" class="hidden">
+      <p><b>Pressure:</b> Strong pressure for cost reduction, low need for local adaptation.</p>
+      <p><b>Advantages:</b> High efficiency, standardized products, economies of scale & scope.</p>
+      <p><b>Disadvantages:</b> Low flexibility, slow market response, high transport & coordination costs.</p>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggleStrategy('transnational')">
+    <b>Transnational Strategy</b><br>
+    <i>High cost reduction, High local responsiveness</i>
+    <div id="transnational" class="hidden">
+      <p><b>Pressure:</b> High pressure for both cost reduction and local responsiveness.</p>
+      <p><b>Advantages:</b> Flexible structure, shared knowledge, economies of scale & scope, fast market reaction.</p>
+      <p><b>Disadvantages:</b> High coordination costs, complex management.</p>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggleStrategy('international')">
+    <b>International Strategy</b><br>
+    <i>Low cost pressure, Low local responsiveness</i>
+    <div id="international" class="hidden">
+      <p><b>Pressure:</b> Low pressure for cost reduction, low need for local adaptation.</p>
+      <p><b>Advantages:</b> Lower foreign investment, simple structure, easy knowledge transfer.</p>
+      <p><b>Disadvantages:</b> Slow market reaction, limited global efficiency.</p>
+    </div>
+  </div>
+
+  <div class="card" onclick="toggleStrategy('multi')">
+    <b>Multi-domestic Strategy</b><br>
+    <i>Low cost pressure, High local responsiveness</i>
+    <div id="multi" class="hidden">
+      <p><b>Pressure:</b> Low pressure for cost reduction, high pressure for local adaptation.</p>
+      <p><b>Advantages:</b> Quick market reaction, high customer proximity, strong local adaptation.</p>
+      <p><b>Disadvantages:</b> Higher operational costs, risk of inconsistent corporate identity.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleStrategy(id){
+  const el = document.getElementById(id);
+  el.classList.toggle('hidden');
+}
+</script>
+</div>
+</div>
+
+<div class="card">
+<h3>📍 Location Factors</h3>
+<p>Click each factor to explore details, examples, and possible barriers.</p>
+
+<h4>🏛 Hard Factors (Quantitative)</h4>
+<ul>
+  <li><a class="topic" onclick="toggleLoc('hf1')">Taxes</a>
+    <p id="hf1" class="hidden">Corporate tax rates can significantly affect profitability. <br>Example: Ireland has low corporate tax, attracting tech companies.</p>
+  </li>
+  <li><a class="topic" onclick="toggleLoc('hf2')">Labor Costs</a>
+    <p id="hf2" class="hidden">Wages, benefits, and skilled labor availability. <br>Example: India and Vietnam offer lower labor costs for manufacturing.</p>
+  </li>
+  <li><a class="topic" onclick="toggleLoc('hf3')">Transport & Logistics</a>
+    <p id="hf3" class="hidden">Proximity to ports, roads, and supply chains. <br>Example: Rotterdam in the Netherlands is a major logistics hub.</p>
+  </li>
+  <li><a class="topic" onclick="toggleLoc('hf4')">Energy & Utilities</a>
+    <p id="hf4" class="hidden">Cost and reliability of electricity, water, and internet. <br>Example: Germany has reliable infrastructure but higher energy costs.</p>
+  </li>
+  <li><a class="topic" onclick="toggleLoc('hf5')">Property Prices</a>
+    <p id="hf5" class="hidden">Cost of office, factory, or warehouse space. <br>Example: Tokyo is expensive; outskirts may reduce costs.</p>
+  </li>
+</ul>
+
+<h4>🌿 Soft Factors (Qualitative)</h4>
+<ul>
+  <li><a class="topic" onclick="toggleLoc('sf1')">Political Stability</a>
+    <p id="sf1" class="hidden">Stable governments reduce risks of sudden regulation changes. <br>Example: Switzerland offers political reliability.</p>
+  </li>
+  <li><a class="topic" onclick="toggleLoc('sf2')">Education & Skill Level</a>
+    <p id="sf2" class="hidden">Availability of skilled labor is crucial for high-tech industries. <br>Example: Silicon Valley benefits from top universities nearby.</p>
+  </li>
+  <li><a class="topic" onclick="toggleLoc('sf3')">Quality of Life</a>
+    <p id="sf3" class="hidden">Attracts talent; includes healthcare, housing, and leisure. <br>Example: Copenhagen scores high on quality of life, attracting international talent.</p>
+  </li>
+  <li><a class="topic" onclick="toggleLoc('sf4')">Infrastructure & Connectivity</a>
+    <p id="sf4" class="hidden">Efficient transport, internet, and utilities improve operations. <br>Example: Singapore has advanced port and digital infrastructure.</p>
+  </li>
+</ul>
+
+<h4>⚖️ Factor & Barrier Analysis</h4>
+<p>Click each category to see possible barriers and practical examples:</p>
+<ul>
+  <li><a class="topic" onclick="toggleLoc('fa1')">Economic Factors</a>
+    <p id="fa1" class="hidden">Growth rates, inflation, labor costs. <br>Barrier Example: Currency instability can affect profit margins.</p>
+  </li>
+  <li><a class="topic" onclick="toggleLoc('fa2')">Political Factors</a>
+    <p id="fa2" class="hidden">Government incentives, stability, trade agreements. <br>Barrier Example: Corruption or complex bureaucracy can delay projects.</p>
+  </li>
+  <li><a class="topic" onclick="toggleLoc('fa3')">Geographical & Environmental</a>
+    <p id="fa3" class="hidden">Climate, proximity to resources, disaster risks. <br>Barrier Example: Harsh climates or strict environmental laws.</p>
+  </li>
+  <li><a class="topic" onclick="toggleLoc('fa4')">Cultural & Social</a>
+    <p id="fa4" class="hidden">Work ethic, language, social stability. <br>Barrier Example: Cultural misunderstandings or shortage of skilled labor.</p>
+  </li>
+  <li><a class="topic" onclick="toggleLoc('fa5')">Technological & Legal</a>
+    <p id="fa5" class="hidden">Tech availability, IP laws, labor laws. <br>Barrier Example: Outdated infrastructure or weak legal enforcement.</p>
+  </li>
+</ul>
+
+<!-- Flashcards -->
+<div class="quiz-box">
+<h4>🃏 Location Flashcards</h4>
+<p id="locFlashQ">Click Next to start</p>
+<p id="locFlashA" style="font-style:italic; color:#7a5a55;"></p>
+<button onclick="nextLocFlash()">Next Card</button>
+</div>
+
+<!-- Multiple Choice -->
+<div class="quiz-box">
+<h4>❓ Location Quiz</h4>
+<p id="locMCQuestion"></p>
+<div id="locMCOptions"></div>
+</div>
+
+<p id="locScore" style="font-weight:bold; text-align:center;">Points: 0</p>
+
+<script>
+// Toggle factors
+function toggleLoc(id){
+  document.getElementById(id).classList.toggle('hidden');
+}
+
+// Flashcards
+let locPoints=0;
+const locFlashcards=[
+  {q:"Give an example of a hard factor.", a:"Taxes, labor cost, energy, transport, property prices."},
+  {q:"Give an example of a soft factor.", a:"Political stability, education, quality of life, infrastructure."},
+  {q:"What is a factor & barrier analysis?", a:"Examining location factors with potential obstacles affecting company operations."},
+  {q:"Barrier example of economic factors?", a:"Currency instability."},
+  {q:"Barrier example of political factors?", a:"Corruption or complex bureaucracy."},
+  {q:"Barrier example of geographical factors?", a:"Harsh climate or high disaster risk."},
+  {q:"Barrier example of cultural factors?", a:"Language barriers or differing work ethics."},
+  {q:"Why consider quality of life?", a:"Attract and retain skilled employees."},
+  {q:"Why consider infrastructure?", a:"Efficient operations and connectivity."},
+  {q:"Why analyze location factors?", a:"To choose optimal site and reduce operational risks."}
+];
+let locFlashIndex=0;
+function nextLocFlash(){
+  document.getElementById("locFlashQ").innerText=locFlashcards[locFlashIndex].q;
+  document.getElementById("locFlashA").innerText=locFlashcards[locFlashIndex].a;
+  locFlashIndex=(locFlashIndex+1)%locFlashcards.length;
+  locPoints+=1;
+  updateLocScore();
+}
+
+// Multiple Choice
+const locMCQs=[
+  {q:"Which is a hard factor?", options:["Education","Labor Costs","Quality of Life","Political Stability"], answer:1},
+  {q:"Which is a soft factor?", options:["Taxes","Property Prices","Infrastructure","Energy Costs"], answer:2},
+  {q:"Currency instability is barrier to?", options:["Economic","Social","Cultural","Technological"], answer:0},
+  {q:"Harsh climate is barrier to?", options:["Geographical","Legal","Political","Soft"], answer:0},
+  {q:"Why consider political stability?", options:["Employee morale","Investment security","Marketing","Transport"], answer:1},
+  {q:"Why analyze location factors?", options:["Reduce risk","Increase risk","Marketing","Branding"], answer:0},
+  {q:"Energy cost is?", options:["Hard","Soft","Barrier","None"], answer:0},
+  {q:"Language barrier is?", options:["Cultural","Technological","Economic","Legal"], answer:0},
+  {q:"IP laws affect?", options:["Legal","Economic","Soft","Geographical"], answer:0},
+  {q:"Quality of life attracts?", options:["Customers","Investors","Employees","Suppliers"], answer:2}
+];
+let locMCIndex=0;
+function loadLocMC(){
+  let q=locMCQs[locMCIndex];
+  document.getElementById("locMCQuestion").innerText=q.q;
+  let html='';
+  q.options.forEach((opt,i)=>html+=`<button onclick="checkLocMC(${i})">${opt}</button>`);
+  document.getElementById("locMCOptions").innerHTML=html;
+}
+function checkLocMC(i){
+  if(i===locMCQs[locMCIndex].answer){alert("Correct!"); locPoints+=2;}else{alert("Wrong");}
+  locMCIndex=(locMCIndex+1)%locMCQs.length;
+  loadLocMC();
+  updateLocScore();
+}
+function updateLocScore(){document.getElementById("locScore").innerText="Points: "+locPoints;}
+loadLocMC();
+</script>
+</div>
+<div class="card">
+<h3>🔗 Integration Types</h3>
+<p>Click each type to see details, examples, advantages, and disadvantages.</p>
+
+<h4>⬆️ Vertical Integration</h4>
+<ul>
+  <li><a class="topic" onclick="toggleIntegration('v1')">Definition</a>
+    <p id="v1" class="hidden">Company controls multiple stages of its supply chain, either backward (suppliers) or forward (distributors).</p>
+  </li>
+  <li><a class="topic" onclick="toggleIntegration('v2')">Examples</a>
+    <p id="v2" class="hidden">Tesla producing batteries (backward) or owning sales/showrooms (forward).</p>
+  </li>
+  <li><a class="topic" onclick="toggleIntegration('v3')">Advantages</a>
+    <p id="v3" class="hidden">Better supply chain control, stable supply, optimized processes, improved coordination, potential cost savings.</p>
+  </li>
+  <li><a class="topic" onclick="toggleIntegration('v4')">Disadvantages</a>
+    <p id="v4" class="hidden">High capital investment, loss of flexibility, complex management, risk concentration.</p>
+  </li>
+</ul>
+
+<h4>↔️ Horizontal Integration</h4>
+<ul>
+  <li><a class="topic" onclick="toggleIntegration('h1')">Definition</a>
+    <p id="h1" class="hidden">Company merges or acquires another company at the same stage of the value chain to increase market share or reduce competition.</p>
+  </li>
+  <li><a class="topic" onclick="toggleIntegration('h2')">Examples</a>
+    <p id="h2" class="hidden">Meta acquiring Instagram or WhatsApp to increase social media market share.</p>
+  </li>
+  <li><a class="topic" onclick="toggleIntegration('h3')">Advantages</a>
+    <p id="h3" class="hidden">Market share expansion, economies of scale, cost reduction, reduced competition.</p>
+  </li>
+  <li><a class="topic" onclick="toggleIntegration('h4')">Disadvantages</a>
+    <p id="h4" class="hidden">Potential monopoly, high coordination cost, risk of poor partner selection.</p>
+  </li>
+</ul>
+
+<h4>↔ Lateral (or Conglomerate) Integration</h4>
+<ul>
+  <li><a class="topic" onclick="toggleIntegration('l1')">Definition</a>
+    <p id="l1" class="hidden">Company expands into new or unrelated industries to diversify operations and reduce risk.</p>
+  </li>
+  <li><a class="topic" onclick="toggleIntegration('l2')">Examples</a>
+    <p id="l2" class="hidden">Amazon acquiring Whole Foods (unrelated food retail industry).</p>
+  </li>
+  <li><a class="topic" onclick="toggleIntegration('l3')">Advantages</a>
+    <p id="l3" class="hidden">Risk spreading, portfolio expansion, access to new markets, knowledge gain.</p>
+  </li>
+  <li><a class="topic" onclick="toggleIntegration('l4')">Disadvantages</p>
+    <p id="l4" class="hidden">Loss of focus on core competencies, risk of poor performance, high coordination cost, very high capital investment.</p>
+  </li>
+</ul>
+
+<!-- Flashcards -->
+<div class="quiz-box">
+<h4>🃏 Integration Flashcards</h4>
+<p id="integrationFlashQ">Click Next to start</p>
+<p id="integrationFlashA" style="font-style:italic; color:#7a5a55;"></p>
+<button onclick="nextIntegrationFlash()">Next Card</button>
+</div>
+
+<!-- Multiple Choice -->
+<div class="quiz-box">
+<h4>❓ Integration Quiz</h4>
+<p id="integrationMCQuestion"></p>
+<div id="integrationMCOptions"></div>
+</div>
+
+<p id="integrationScore" style="font-weight:bold; text-align:center;">Points: 0</p>
+
+<script>
+// Toggle integration sections
+function toggleIntegration(id){
+  document.getElementById(id).classList.toggle('hidden');
+}
+
+// Flashcards
+let integrationPoints=0;
+const integrationFlashcards=[
+  {q:"What is vertical integration?", a:"Control over multiple stages of the value chain, backward or forward."},
+  {q:"Example of backward vertical integration?", a:"Tesla producing its own batteries."},
+  {q:"Example of forward vertical integration?", a:"Tesla owning showrooms for direct sales."},
+  {q:"What is horizontal integration?", a:"Merging with or acquiring companies at the same value chain stage."},
+  {q:"Example of horizontal integration?", a:"Meta acquiring Instagram."},
+  {q:"What is lateral integration?", a:"Expanding into new or unrelated industries."},
+  {q:"Example of lateral integration?", a:"Amazon acquiring Whole Foods."},
+  {q:"Advantage of vertical integration?", a:"Better supply chain control and optimized processes."},
+  {q:"Disadvantage of horizontal integration?", a:"High coordination costs and potential monopoly."},
+  {q:"Disadvantage of lateral integration?", a:"Loss of focus on core competencies, very high capital investment."}
+];
+let integrationFlashIndex=0;
+function nextIntegrationFlash(){
+  document.getElementById("integrationFlashQ").innerText = integrationFlashcards[integrationFlashIndex].q;
+  document.getElementById("integrationFlashA").innerText = integrationFlashcards[integrationFlashIndex].a;
+  integrationFlashIndex = (integrationFlashIndex+1) % integrationFlashcards.length;
+  integrationPoints +=1;
+  updateIntegrationScore();
+}
+
+// Multiple Choice
+const integrationMCQs=[
+  {q:"Vertical integration is?", options:["Control supply chain","Merge with competitors","Enter unrelated industries","Outsource production"], answer:0},
+  {q:"Forward integration example?", options:["Tesla batteries","Tesla showrooms","Meta Instagram","Amazon Whole Foods"], answer:1},
+  {q:"Horizontal integration goal?", options:["Increase market share","Reduce risk of unrelated markets","Update tech","Hire talent"], answer:0},
+  {q:"Lateral integration example?", options:["Tesla batteries","Meta acquiring Instagram","Amazon acquiring Whole Foods","Opening a subsidiary"], answer:2},
+  {q:"Disadvantage of vertical integration?", options:["High capital cost","No control","Low efficiency","All"], answer:0},
+  {q:"Advantage of horizontal integration?", options:["Economies of scale","High coordination cost","Loss of focus","Risk concentration"], answer:0},
+  {q:"Why lateral integration?", options:["Spread risk","Increase supply control","Reduce competitors","All"], answer:0},
+  {q:"Backward integration example?", options:["Supplier acquisition","Distributing products","Entering new market","All"], answer:0},
+  {q:"Disadvantage of lateral integration?", options:["Loss of focus on core competencies","Better knowledge","Portfolio expansion","Risk reduction"], answer:0},
+  {q:"Advantage of vertical integration?", options:["Stable supply","Risk spreading","Reduced competition","Entering new industry"], answer:0}
+];
+let integrationMCIndex=0;
+function loadIntegrationMC(){
+  let q=integrationMCQs[integrationMCIndex];
+  document.getElementById("integrationMCQuestion").innerText=q.q;
+  let html='';
+  q.options.forEach((opt,i)=>html+=`<button onclick="checkIntegrationMC(${i})">${opt}</button>`);
+  document.getElementById("integrationMCOptions").innerHTML=html;
+}
+function checkIntegrationMC(i){
+  if(i===integrationMCQs[integrationMCIndex].answer){alert("Correct!"); integrationPoints+=2;}else{alert("Wrong");}
+  integrationMCIndex=(integrationMCIndex+1)%integrationMCQs.length;
+  loadIntegrationMC();
+  updateIntegrationScore();
+}
+function updateIntegrationScore(){document.getElementById("integrationScore").innerText="Points: "+integrationPoints;}
+loadIntegrationMC();
+</script>
+</div>
+
+<div class="card">
+<h3>🤝 Cooperation Types</h3>
+<p>Click each type to see detailed explanations, examples, advantages, and disadvantages.</p>
+
+<h4>⬆️ Vertical Cooperation</h4>
+<ul>
+  <li><a class="topic" onclick="toggleCoop('vc1')">Definition</a>
+    <p id="vc1" class="hidden">Collaboration between companies at different stages of the value chain (e.g., suppliers or customers) without full ownership.</p>
+  </li>
+  <li><a class="topic" onclick="toggleCoop('vc2')">Examples</a>
+    <p id="vc2" class="hidden">Car manufacturer partnering with parts supplier to ensure steady supply of components.</p>
+  </li>
+  <li><a class="topic" onclick="toggleCoop('vc3')">Advantages</a>
+    <p id="vc3" class="hidden">Secure supply/sales channels, optimize production process, trust and stable relationships, operational efficiency.</p>
+  </li>
+  <li><a class="topic" onclick="toggleCoop('vc4')">Disadvantages</a>
+    <p id="vc4" class="hidden">Suppliers may have less incentive to reduce costs, less flexibility due to multiple decision-makers.</p>
+  </li>
+</ul>
+
+<h4>↔️ Horizontal Cooperation</h4>
+<ul>
+  <li><a class="topic" onclick="toggleCoop('hc1')">Definition</a>
+    <p id="hc1" class="hidden">Long-term collaboration between companies at the same stage of the value chain, often competitors, for joint development, marketing, or production.</p>
+  </li>
+  <li><a class="topic" onclick="toggleCoop('hc2')">Examples</a>
+    <p id="hc2" class="hidden">Airlines forming alliances to coordinate routes and reduce costs.</p>
+  </li>
+  <li><a class="topic" onclick="toggleCoop('hc3')">Advantages</a>
+    <p id="hc3" class="hidden">Economies of scale, reduced competition, shared costs of R&D, risk sharing, ownership expansion.</p>
+  </li>
+  <li><a class="topic" onclick="toggleCoop('hc4')">Disadvantages</a>
+    <p id="hc4" class="hidden">Potential for monopoly, risk of selecting unsuitable partners, coordination costs.</p>
+  </li>
+</ul>
+
+<h4>🔄 Lateral / Strategic Alliances</h4>
+<ul>
+  <li><a class="topic" onclick="toggleCoop('lc1')">Definition</a>
+    <p id="lc1" class="hidden">Collaboration between companies from different industries or unrelated value chains to leverage complementary competencies.</p>
+  </li>
+  <li><a class="topic" onclick="toggleCoop('lc2')">Examples</a>
+    <p id="lc2" class="hidden">A tech company collaborating with an automotive company to create smart vehicles.</p>
+  </li>
+  <li><a class="topic" onclick="toggleCoop('lc3')">Advantages</a>
+    <p id="lc3" class="hidden">Spread risks, access new markets, portfolio expansion, shared R&D costs, knowledge transfer.</p>
+  </li>
+  <li><a class="topic" onclick="toggleCoop('lc4')">Disadvantages</a>
+    <p id="lc4" class="hidden">Loss of focus on core competencies, high coordination cost, potential for poor performance.</p>
+  </li>
+</ul>
+
+<h4>Forms of Cooperation</h4>
+<ul>
+  <li><a class="topic" onclick="toggleCoop('f1')">Joint Venture</a>
+    <p id="f1" class="hidden">Two companies create a jointly owned entity to pursue a specific project or market.</p>
+  </li>
+  <li><a class="topic" onclick="toggleCoop('f2')">Franchising</a>
+    <p id="f2" class="hidden">Company provides brand and business model to foreign partners, who operate independently.</p>
+  </li>
+  <li><a class="topic" onclick="toggleCoop('f3')">Outsourcing / Subcontracting</a>
+    <p id="f3" class="hidden">Delegating specific parts of the value chain to external companies to reduce costs or focus on core activities.</p>
+  </li>
+</ul>
+
+<!-- Flashcards -->
+<div class="quiz-box">
+<h4>🃏 Cooperation Flashcards</h4>
+<p id="coopFlashQ">Click Next to start</p>
+<p id="coopFlashA" style="font-style:italic; color:#7a5a55;"></p>
+<button onclick="nextCoopFlash()">Next Card</button>
+</div>
+
+<!-- Multiple Choice -->
+<div class="quiz-box">
+<h4>❓ Cooperation Quiz</h4>
+<p id="coopMCQuestion"></p>
+<div id="coopMCOptions"></div>
+</div>
+
+<p id="coopScore" style="font-weight:bold; text-align:center;">Points: 0</p>
+
+<script>
+// Toggle cooperation sections
+function toggleCoop(id){
+  document.getElementById(id).classList.toggle('hidden');
+}
+
+// Flashcards
+let coopPoints=0;
+const coopFlashcards=[
+  {q:"What is vertical cooperation?", a:"Collaboration with suppliers or customers at different value chain stages."},
+  {q:"Example of horizontal cooperation?", a:"Airline alliances coordinating routes."},
+  {q:"Example of lateral cooperation?", a:"Tech company partnering with automotive company."},
+  {q:"Advantage of vertical cooperation?", a:"Secure supply channels and operational efficiency."},
+  {q:"Disadvantage of horizontal cooperation?", a:"High coordination costs, potential monopoly."},
+  {q:"Form: Joint Venture?", a:"Two companies create a jointly owned entity."},
+  {q:"Form: Franchising?", a:"Providing brand and business model to independent partners."},
+  {q:"Form: Outsourcing?", a:"Delegating parts of the value chain to external firms."},
+  {q:"Why lateral cooperation?", a:"Access new markets and share knowledge."},
+  {q:"Risk of cooperation?", a:"Loss of focus, high coordination cost, or unsuitable partners."}
+];
+let coopFlashIndex=0;
+function nextCoopFlash(){
+  document.getElementById("coopFlashQ").innerText = coopFlashcards[coopFlashIndex].q;
+  document.getElementById("coopFlashA").innerText = coopFlashcards[coopFlashIndex].a;
+  coopFlashIndex = (coopFlashIndex+1) % coopFlashcards.length;
+  coopPoints +=1;
+  updateCoopScore();
+}
+
+// Multiple Choice
+const coopMCQs=[
+  {q:"Vertical cooperation example?", options:["Car with supplier","Meta & Instagram","Amazon & Whole Foods","Franchise"], answer:0},
+  {q:"Horizontal cooperation goal?", options:["Reduce competition","Spread risk","Outsource production","Enter new industry"], answer:0},
+  {q:"Lateral cooperation example?", options:["Tesla batteries","Meta & Instagram","Tech & Auto partnership","Franchise"], answer:2},
+  {q:"Joint Venture is?", options:["New joint entity","Franchise","Outsourcing","Horizontal merger"], answer:0},
+  {q:"Franchising involves?", options:["Brand & model to partners","Merge with competitors","Vertical integration","Lateral integration"], answer:0},
+  {q:"Disadvantage of vertical cooperation?", options:["Less flexibility","Better control","Shared knowledge","All"], answer:0},
+  {q:"Advantage of horizontal cooperation?", options:["Economies of scale","Loss of focus","High coordination cost","All"], answer:0},
+  {q:"Why lateral cooperation?", options:["Access new markets","Increase local responsiveness","Reduce taxes","All"], answer:0},
+  {q:"Outsourcing purpose?", options:["Reduce costs","Increase risk","Create new markets","None"], answer:0},
+  {q:"Risk of cooperation?", options:["Poor partner selection","Loss of focus","High coordination costs","All of the above"], answer:3}
+];
+let coopMCIndex=0;
+function loadCoopMC(){
+  let q=coopMCQs[coopMCIndex];
+  document.getElementById("coopMCQuestion").innerText=q.q;
+  let html='';
+  q.options.forEach((opt,i)=>html+=`<button onclick="checkCoopMC(${i})">${opt}</button>`);
+  document.getElementById("coopMCOptions").innerHTML=html;
+}
+function checkCoopMC(i){
+  if(i===coopMCQs[coopMCIndex].answer){alert("Correct!"); coopPoints+=2;}else{alert("Wrong");}
+  coopMCIndex=(coopMCIndex+1)%coopMCQs.length;
+  loadCoopMC();
+  updateCoopScore();
+}
+function updateCoopScore(){document.getElementById("coopScore").innerText="Points: "+coopPoints;}
+loadCoopMC();
+</script>
+</div>
+
+<div id="quizzes" class="card hidden">
+<h3>Interactive Tasks</h3>
+<!-- Flashcards, MCQ, Drag & Drop, Fill in the Blank (same as previous version) -->
+<div class="card">
+<h3>🎓 Interactive Learning Episode</h3>
+
+<!-- Flashcards -->
+<div class="quiz-box">
+<h4>🃏 Active Recall Flashcards</h4>
+<p id="flashQ">Click Next to start</p>
+<p id="flashA" style="font-style:italic; color:#7a5a55;"></p>
+<button onclick="nextFlash()">Next Card</button>
+</div>
+
+<!-- Multiple Choice -->
+<div class="quiz-box">
+<h4>❓ Multiple Choice Quiz</h4>
+<p id="mcQuestion"></p>
+<div id="mcOptions"></div>
+</div>
+
+<!-- Drag & Drop -->
+<div class="quiz-box">
+<h4>🔀 Drag & Drop Task</h4>
+<p>Match the integration/cooperation type with its correct example:</p>
+<div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+  <div draggable="true" ondragstart="drag(event)" id="d1" class="card">Vertical Integration</div>
+  <div draggable="true" ondragstart="drag(event)" id="d2" class="card">Horizontal Integration</div>
+  <div draggable="true" ondragstart="drag(event)" id="d3" class="card">Lateral Integration</div>
+  <div draggable="true" ondragstart="drag(event)" id="d4" class="card">Vertical Cooperation</div>
+  <div draggable="true" ondragstart="drag(event)" id="d5" class="card">Horizontal Cooperation</div>
+  <div draggable="true" ondragstart="drag(event)" id="d6" class="card">Lateral Cooperation</div>
+</div>
+<div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:10px;">
+  <div ondrop="drop(event)" ondragover="allowDrop(event)" class="card">Acquiring Suppliers</div>
+  <div ondrop="drop(event)" ondragover="allowDrop(event)" class="card">Merging Competitors</div>
+  <div ondrop="drop(event)" ondragover="allowDrop(event)" class="card">Diversifying into New Industry</div>
+  <div ondrop="drop(event)" ondragover="allowDrop(event)" class="card">Long-term supplier agreement</div>
+  <div ondrop="drop(event)" ondragover="allowDrop(event)" class="card">Joint marketing with competitor</div>
+  <div ondrop="drop(event)" ondragover="allowDrop(event)" class="card">Tech collaboration with another industry</div>
+</div>
+<p id="dragResult" style="font-weight:bold;"></p>
+</div>
+
+<!-- Fill in the Blank -->
+<div class="quiz-box">
+<h4>✍️ Fill in the Blank</h4>
+<div id="fillContainer"></div>
+<button onclick="checkFillBlank()">Check All</button>
+<p id="fillResult" style="font-weight:bold;"></p>
+</div>
+
+<p id="scoreDisplay" style="text-align:center; font-weight:bold;">Points: 0</p>
+
+<script>
+// Score
+let points=0;
+
+// ===== Flashcards =====
+const flashcards=[
+{q:"Define Economies of Scale",a:"Cost advantage due to mass production."},
+{q:"What is a Joint Venture?",a:"Two companies create a joint entity."},
+{q:"Define Vertical Integration",a:"Control over multiple stages of the value chain."},
+{q:"What is Horizontal Integration?",a:"Merging with competitors to increase market share."},
+{q:"Define Lateral Integration",a:"Acquiring unrelated or related businesses."},
+{q:"Purpose of MNCs?",a:"Market expansion, resource access, profit, power."},
+{q:"What is Multi-domestic Strategy?",a:"High local responsiveness, low cost pressure."},
+{q:"Global Strategy advantage?",a:"High efficiency and economies of scale."},
+{q:"Transnational Strategy",a:"High cost reduction & high responsiveness."},
+{q:"Internal Growth examples?",a:"Modernization, expansion, diversification."}
+];
+let flashIndex=0;
+function nextFlash(){
+  document.getElementById("flashQ").innerText=flashcards[flashIndex].q;
+  document.getElementById("flashA").innerText=flashcards[flashIndex].a;
+  flashIndex=(flashIndex+1)%flashcards.length;
+  points+=1; updateScore();
+}
+
+// ===== Multiple Choice =====
+const mcQuestions=[
+{q:"Which strategy is high cost & high responsiveness?", options:["Global","Multi-domestic","Transnational","International"], answer:2},
+{q:"Which growth uses own resources?", options:["Internal","External","Lateral","Vertical"], answer:0},
+{q:"Which integration merges competitors?", options:["Vertical","Horizontal","Lateral","Cooperation"], answer:1},
+{q:"Which cooperation shares knowledge across industries?", options:["Vertical","Horizontal","Lateral","None"], answer:2},
+{q:"Economies of Scale reduce ____", options:["Cost","Revenue","Market share","Power"], answer:0},
+{q:"MNC operates in at least ___ foreign countries", options:["1","2","3","4"], answer:1},
+{q:"Transnational strategy combines ___ & ___", options:["Flexibility & Cost","Efficiency & Local Responsiveness","Scale & Diversification","Profit & Power"], answer:1},
+{q:"Multi-domestic strategy is ___", options:["Centralized","Decentralized","None","Global"], answer:1},
+{q:"Horizontal integration goal?", options:["Increase market share","Reduce cost","Diversify","Control suppliers"], answer:0},
+{q:"Vertical integration includes?", options:["Suppliers & Distributors","Competitors","Unrelated business","Joint ventures"], answer:0}
+];
+let mcIndex=0;
+function loadMC(){
+  let q=mcQuestions[mcIndex];
+  document.getElementById("mcQuestion").innerText=q.q;
+  let html='';
+  q.options.forEach((opt,i)=>html+=`<button onclick="checkMC(${i})">${opt}</button>`);
+  document.getElementById("mcOptions").innerHTML=html;
+}
+function checkMC(i){
+  if(i===mcQuestions[mcIndex].answer){alert("Correct!"); points+=2;} else{alert("Wrong!");}
+  mcIndex=(mcIndex+1)%mcQuestions.length;
+  loadMC();
+}
+loadMC();
+
+// ===== Drag & Drop =====
+function allowDrop(ev){ev.preventDefault();}
+function drag(ev){ev.dataTransfer.setData("text",ev.target.id);}
+function drop(ev){
+  ev.preventDefault();
+  let data=ev.dataTransfer.getData("text");
+  const correctMatches={
+    "d1":"Suppliers","d2":"Competitors","d3":"New Industry",
+    "d4":"supplier","d5":"competitor","d6":"industry"
+  };
+  if(ev.target.innerText.toLowerCase().includes(correctMatches[data].toLowerCase())){
+    points+=2; document.getElementById("dragResult").innerText="Correct match!";
+  } else {document.getElementById("dragResult").innerText="Incorrect match.";}
+  updateScore();
+}
+
+// ===== Fill in the Blank =====
+const fillItems=[
+{q:"Economies of ____ reduce unit cost via mass production.", a:"scale"},
+{q:"MNC stands for ____.", a:"multinational corporation"},
+{q:"FDI stands for ____.", a:"foreign direct investment"},
+{q:"High local responsiveness strategy: ____.", a:"multi-domestic"},
+{q:"Strategy combining global efficiency & local adaptation: ____.", a:"transnational"},
+{q:"Internal growth: using own ____.", a:"resources"},
+{q:"Vertical integration involves control of ____.", a:"supply chain"},
+{q:"Horizontal integration goal: increase ____.", a:"market share"},
+{q:"Lateral integration: acquire ____ industries.", a:"different"},
+{q:"Joint venture is a ____ between two companies.", a:"collaboration"}
+];
+let fillContainer=document.getElementById("fillContainer");
+fillItems.forEach((item,i)=>{
+  fillContainer.innerHTML+=`<p>${item.q}</p><input type="text" id="fill${i}" placeholder="Answer...">`;
+});
+function checkFillBlank(){
+  let correct=0;
+  fillItems.forEach((item,i)=>{
+    let val=document.getElementById(`fill${i}`).value.toLowerCase();
+    if(val===item.a){correct+=1; points+=1;}
+  });
+  document.getElementById("fillResult").innerText=`Correct answers: ${correct} / ${fillItems.length}`;
+  updateScore();
+}
+
+// ===== Score Update =====
+function updateScore(){document.getElementById("scoreDisplay").innerText="Points: "+points;}
+</script>
+</div>
+</div>
+
+</section>
+
+<footer><3</footer>
+
+<script>
+function showTopic(id){
+document.querySelectorAll('section > div.card').forEach(t=>t.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+}
+</script>
+
+</body>
+</html>
